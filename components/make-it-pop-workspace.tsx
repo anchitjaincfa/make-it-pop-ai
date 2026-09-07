@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const steps = ['Intake', 'Evidence', 'POV', 'Routes', 'Brief', 'Share'] as const;
 type Step = (typeof steps)[number];
@@ -50,6 +50,9 @@ export default function MakeItPopWorkspace({ initialStep = 'Intake' as Step }) {
   const [evidence, setEvidence] = useState(initialEvidence);
   const [selectedRoute, setSelectedRoute] = useState('permission');
   const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const modalRef = useRef<HTMLElement>(null);
+  const shareTriggerRef = useRef<HTMLButtonElement>(null);
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState<string[]>([]);
   const [critiqueVisible, setCritiqueVisible] = useState(true);
@@ -61,6 +64,31 @@ export default function MakeItPopWorkspace({ initialStep = 'Intake' as Step }) {
     action: 'Order three samples and decide in your own light.',
   });
   const accepted = useMemo(() => evidence.filter((item) => item.state === 'accepted').length, [evidence]);
+
+  const shareLink = 'demo.makeitpop.ai/review/fable-route-' + (routeData.find((route) => route.id === selectedRoute)?.number ?? '01');
+
+  useEffect(() => {
+    if (!shareOpen) return;
+    const modal = modalRef.current;
+    const focusable = modal?.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href], [tabindex]:not([tabindex="-1"])');
+    focusable?.[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShareOpen(false);
+      if (event.key === 'Tab' && focusable?.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => { document.removeEventListener('keydown', onKeyDown); shareTriggerRef.current?.focus(); };
+  }, [shareOpen]);
+
+  const copyShareLink = async () => {
+    try { await navigator.clipboard.writeText(shareLink); setCopied(true); setTimeout(() => setCopied(false), 1600); }
+    catch { setCopied(false); }
+  };
 
   const move = (delta: number) => {
     const next = Math.max(0, Math.min(steps.length - 1, steps.indexOf(activeStep) + delta));
@@ -95,7 +123,7 @@ export default function MakeItPopWorkspace({ initialStep = 'Intake' as Step }) {
         </div>
         <div className="mip-nav-actions">
           <button className="mip-quiet" onClick={download}>Export brief</button>
-          <button className="mip-primary" onClick={() => setShareOpen(true)}>Share for review</button>
+          <button ref={shareTriggerRef} className="mip-primary" onClick={() => setShareOpen(true)}>Share for review</button>
           <span className="mip-avatar" aria-label="Current user">AJ</span>
         </div>
       </header>
@@ -272,12 +300,12 @@ export default function MakeItPopWorkspace({ initialStep = 'Intake' as Step }) {
 
       {shareOpen && (
         <div className="mip-modal-wrap" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShareOpen(false); }}>
-          <section className="mip-modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+          <section ref={modalRef} className="mip-modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
             <button className="mip-close" onClick={() => setShareOpen(false)} aria-label="Close">×</button>
             <p className="mip-kicker">Demo simulation</p>
             <h2 id="share-title">Share a focused decision.</h2>
             <p>This preview link is simulated. It demonstrates the client handoff without sending data or connecting an external service.</p>
-            <label>Review link<div className="mip-copyline"><input readOnly value="demo.makeitpop.ai/review/fable-route-01" /><button onClick={() => navigator.clipboard?.writeText('demo.makeitpop.ai/review/fable-route-01')}>Copy</button></div></label>
+            <label>Review link<div className="mip-copyline"><input readOnly value={shareLink} /><button onClick={copyShareLink}>{copied ? 'Copied' : 'Copy'}</button></div></label>
             <fieldset><legend>Client can</legend><label><input type="checkbox" defaultChecked /> Comment on the selected route</label><label><input type="checkbox" defaultChecked /> Approve the direction</label><label><input type="checkbox" /> View discarded routes</label></fieldset>
             <button className="mip-primary" onClick={() => { setShareOpen(false); setActiveStep('Share'); }}>Preview client view</button>
           </section>
