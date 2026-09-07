@@ -153,7 +153,7 @@ export interface CreativeProject {
   pointOfView: PointOfView;
   routes: CreativeRoute[];
   brief: CreativeBrief;
-  comments: Comment[];
+  comments: ReviewComment[];
   approvals: Approval[];
   critiques: Critique[];
 }
