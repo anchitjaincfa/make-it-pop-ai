@@ -101,7 +101,7 @@ export interface CreativeBrief {
   measures: string[];
 }
 
-export interface Comment {
+export interface ReviewComment {
   id: ID;
   authorId: ID;
   createdAt: ISODate;
