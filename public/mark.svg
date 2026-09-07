@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Make It Pop</title>
+  <rect width="64" height="64" rx="12" fill="#1f52ff"/>
+  <path d="M15 16h12l5 15 5-15h12v32h-9V29l-5 19h-6l-5-19v19h-9V16Z" fill="#f3f0e7"/>
+  <circle cx="50" cy="14" r="7" fill="#ccff00"/>
+</svg>
