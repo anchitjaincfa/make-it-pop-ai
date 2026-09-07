@@ -17,7 +17,7 @@ export function validateFetchUrl(input: string): UrlDecision {
   const serializedHostname = url.hostname.replace(/\.$/, "");
   const bracketed = serializedHostname.startsWith("[") && serializedHostname.endsWith("]");
   const rawHostname = bracketed ? serializedHostname.slice(1, -1) : serializedHostname;
-  const hostname = domainToASCII(rawHostname).toLowerCase();
+  const hostname = rawHostname.includes(":") ? rawHostname.toLowerCase() : domainToASCII(rawHostname).toLowerCase();
   if (!hostname || internalSuffixes.some((suffix) => hostname === suffix || hostname.endsWith(suffix))) {
     return { allowed: false, reason: "internal hostname is forbidden" };
   }
