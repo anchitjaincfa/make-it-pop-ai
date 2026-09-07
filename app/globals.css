@@ -1,0 +1,314 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    text-size-adjust: 100%;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    color: inherit;
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+@layer tokens {
+  :root {
+    --ink: #171713;
+    --ink-soft: #5e5c53;
+    --paper: #f3f0e7;
+    --paper-raised: #fffdf6;
+    --paper-deep: #ded9ca;
+    --cobalt: #1f52ff;
+    --cobalt-deep: #1538b8;
+    --acid: #ccff00;
+    --critique: #e43d30;
+    --success: #237a48;
+    --line: color-mix(in srgb, var(--ink) 18%, transparent);
+    --line-strong: color-mix(in srgb, var(--ink) 50%, transparent);
+    --focus-ring: 0 0 0 3px var(--paper), 0 0 0 6px var(--cobalt);
+    --font-ui: Inter, "Helvetica Neue", Arial, sans-serif;
+    --font-editorial: Iowan Old Style, Baskerville, "Times New Roman", serif;
+    --text-xs: clamp(0.72rem, 0.7rem + 0.08vw, 0.78rem);
+    --text-sm: clamp(0.84rem, 0.81rem + 0.12vw, 0.94rem);
+    --text-base: clamp(1rem, 0.96rem + 0.16vw, 1.1rem);
+    --text-lg: clamp(1.18rem, 1.08rem + 0.38vw, 1.45rem);
+    --text-xl: clamp(1.5rem, 1.24rem + 1vw, 2.25rem);
+    --text-display: clamp(2.75rem, 1.75rem + 4.8vw, 7.5rem);
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4.5rem;
+    --radius-sm: 0.35rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1.25rem;
+    --shadow-raised: 0 1px 0 rgb(23 23 19 / 8%), 0 14px 36px rgb(23 23 19 / 9%);
+    --content: 90rem;
+    --measure: 66ch;
+    --motion-fast: 140ms;
+    --motion-base: 220ms;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      linear-gradient(to right, transparent 0, transparent calc(100% - 1px), rgb(23 23 19 / 4%) 100%),
+      var(--paper);
+    background-size: min(8vw, 7rem) 100%;
+    font-size: var(--text-base);
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--acid);
+    color: var(--ink);
+  }
+
+  :where(a) {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+
+  :where(button, a, input, textarea, select):focus-visible {
+    border-radius: var(--radius-sm);
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  :where(h1, h2, h3) {
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  .data {
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    z-index: 1000;
+    left: var(--space-4);
+    top: var(--space-4);
+    translate: 0 -200%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 800;
+  }
+
+  .skip-link:focus {
+    translate: 0;
+  }
+
+  .shell {
+    width: min(calc(100% - 2 * var(--space-5)), var(--content));
+    margin-inline: auto;
+  }
+
+  .studio-title {
+    font-family: var(--font-editorial);
+    font-size: var(--text-display);
+    font-weight: 400;
+    letter-spacing: -0.055em;
+  }
+
+  .eyebrow,
+  .label {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .button {
+    min-height: 2.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-sm);
+    font-weight: 750;
+    line-height: 1;
+    transition: translate var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast);
+  }
+
+  .button:hover {
+    translate: 0 -2px;
+    box-shadow: 0 4px 0 var(--cobalt);
+  }
+
+  .button--secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .button--signal {
+    border-color: var(--acid);
+    background: var(--acid);
+    color: var(--ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    gap: var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .chip[data-tone="cobalt"] {
+    color: var(--cobalt-deep);
+  }
+
+  .chip[data-tone="critique"] {
+    color: var(--critique);
+  }
+
+  .status-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .hairline {
+    border: 0;
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+@layer utilities {
+  .muted {
+    color: var(--ink-soft);
+  }
+
+  .measure {
+    max-width: var(--measure);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+}
+
+@media (min-width: 48rem) {
+  .shell {
+    width: min(calc(100% - 2 * var(--space-7)), var(--content));
+  }
+
+  .grid--halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .card,
+  .button,
+  .chip {
+    border: 1px solid CanvasText;
+  }
+}
